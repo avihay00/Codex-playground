@@ -1,0 +1,577 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guitar Lessons | Hertzelia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090909;
+      --panel: rgba(18, 18, 18, 0.86);
+      --text: #f6f3ee;
+      --muted: #c4bfb8;
+      --accent: #c10f1a;
+      --accent-2: #f2a900;
+      --border: rgba(255, 255, 255, 0.14);
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Rajdhani", sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(130deg, rgba(7, 7, 7, 0.92) 0%, rgba(19, 19, 19, 0.92) 46%, rgba(5, 5, 5, 0.94) 100%),
+        radial-gradient(circle at 18% 20%, rgba(193, 15, 26, 0.24), transparent 40%),
+        radial-gradient(circle at 78% 72%, rgba(242, 169, 0, 0.16), transparent 40%),
+        url("https://images.unsplash.com/photo-1525201548942-d8732f6617a0?auto=format&fit=crop&w=1800&q=80") center/cover fixed no-repeat;
+      background-attachment: fixed;
+      line-height: 1.5;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        url("https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=1800&q=80"),
+        url("https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover, cover;
+      background-position: center, center;
+      mix-blend-mode: soft-light;
+      filter: grayscale(100%) contrast(130%);
+    }
+
+    .container {
+      width: min(1000px, 92vw);
+      margin: 0 auto;
+      padding: 2.5rem 0 3.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.8rem;
+      position: relative;
+      min-height: 330px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.75)),
+        url("https://images.unsplash.com/photo-1461783436728-0a9217714694?auto=format&fit=crop&w=1400&q=80") center/cover;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .hero h1 {
+      font-family: "Cinzel", serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: clamp(1.8rem, 5vw, 3.3rem);
+      text-shadow: 0 4px 14px rgba(0,0,0,0.75);
+      margin-bottom: 0.55rem;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.8vw, 1.35rem);
+      max-width: 650px;
+      color: #f0e8dd;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.2rem;
+    }
+
+    .cover-video {
+      margin-bottom: 1.2rem;
+    }
+
+    .video-frame {
+      margin-top: 0.7rem;
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #000;
+      aspect-ratio: 16 / 9;
+    }
+
+    .video-trigger {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: relative;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      background: #000;
+    }
+
+    .video-trigger img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.05);
+    }
+
+    .video-trigger::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.65));
+    }
+
+    .play-badge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 74px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(193, 15, 26, 0.92);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+      transition: transform .16s ease, filter .16s ease;
+    }
+
+    .play-badge::before {
+      content: "";
+      border-style: solid;
+      border-width: 9px 0 9px 15px;
+      border-color: transparent transparent transparent #fff;
+      margin-left: 2px;
+    }
+
+    .video-trigger:hover .play-badge {
+      transform: translate(-50%, -50%) scale(1.06);
+      filter: brightness(1.08);
+    }
+
+    .video-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 20;
+    }
+
+    .video-modal.is-open {
+      display: flex;
+    }
+
+    .video-modal-content {
+      width: min(980px, 96vw);
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+
+    .video-modal-content iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(12, 12, 12, 0.8);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      padding: 0.35rem 0.6rem;
+      cursor: pointer;
+    }
+
+    .video-help {
+      margin-top: 0.65rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .video-help a {
+      color: var(--accent-2);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .video-help a:hover {
+      text-decoration: underline;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 1.2rem;
+      backdrop-filter: blur(5px);
+    }
+
+    .card h2 {
+      font-family: "Cinzel", serif;
+      font-size: 1.4rem;
+      margin-bottom: 0.7rem;
+      color: var(--accent-2);
+      letter-spacing: 0.03em;
+    }
+
+    .contact {
+      grid-column: span 5;
+    }
+
+    .upload {
+      grid-column: span 7;
+    }
+
+    .contact-list {
+      list-style: none;
+      display: grid;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+    }
+
+    .contact-list li {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font-size: 1.05rem;
+    }
+
+    .contact-list strong {
+      color: var(--accent-2);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-top: 0.3rem;
+    }
+
+    .upload-controls {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .upload-label {
+      background: linear-gradient(120deg, var(--accent), #a00811);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      border-radius: 10px;
+      padding: 0.65rem 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .upload-label:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    #gallery {
+      margin-top: 0.8rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .media-item {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #000;
+      min-height: 130px;
+    }
+
+    .media-item img,
+    .media-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .empty {
+      padding: 0.9rem;
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 860px) {
+      .contact,
+      .upload {
+        grid-column: span 12;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Metal Strings Guitar Studio</h1>
+        <p>Private guitar lessons with a rock and metal edge. Build technique, tone, and stage confidence.</p>
+      </div>
+    </section>
+
+    <section class="card cover-video">
+      <h2>My Metal Song Cover</h2>
+      <p class="muted">Watch my latest cover performance on YouTube.</p>
+      <div class="video-frame">
+        <button id="openVideo" class="video-trigger" type="button" aria-label="Play metal cover video">
+          <img src="https://img.youtube.com/vi/graGPnwRY7I/maxresdefault.jpg" alt="Metal cover video preview">
+          <span class="play-badge" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p id="videoHelp" class="video-help">
+        If the player is blocked, open it directly on
+        <a href="https://www.youtube.com/watch?v=graGPnwRY7I" target="_blank" rel="noopener noreferrer">YouTube</a>.
+      </p>
+    </section>
+
+    <div id="videoModal" class="video-modal" role="dialog" aria-modal="true" aria-label="Metal cover video player">
+      <div class="video-modal-content">
+        <button id="closeVideo" class="video-close" type="button" aria-label="Close video">Close</button>
+        <iframe
+          id="coverVideo"
+          title="Metal song cover performance"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <section class="grid">
+      <article class="card contact">
+        <h2>Contact Me</h2>
+        <ul class="contact-list">
+          <li><strong>Phone:</strong> 0524550790</li>
+          <li><strong>City:</strong> Hertzelia</li>
+        </ul>
+        <p class="muted">Reach out to book your first lesson or ask about available time slots.</p>
+      </article>
+
+      <article class="card upload">
+        <h2>Videos & Pictures</h2>
+        <p class="muted">Upload your lesson clips, performances, or progress photos. Saved media stays in your browser on this device.</p>
+
+        <div class="upload-controls">
+          <label class="upload-label" for="mediaUpload">Upload Media</label>
+          <input id="mediaUpload" type="file" accept="image/*,video/*" multiple>
+        </div>
+
+        <div id="gallery" aria-live="polite">
+          <div class="empty">No media uploaded yet.</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const mediaInput = document.getElementById("mediaUpload");
+    const gallery = document.getElementById("gallery");
+    const videoHelp = document.getElementById("videoHelp");
+    const openVideo = document.getElementById("openVideo");
+    const closeVideo = document.getElementById("closeVideo");
+    const videoModal = document.getElementById("videoModal");
+    const coverVideo = document.getElementById("coverVideo");
+    const DB_NAME = "metalStringsStudioDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "mediaFiles";
+    const YT_EMBED_URL = "https://www.youtube.com/embed/graGPnwRY7I?autoplay=1&rel=0&playsinline=1";
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            const store = db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+            store.createIndex("createdAt", "createdAt", { unique: false });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function getAllSavedMedia(db) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
+        request.onsuccess = () => {
+          const items = request.result.sort((a, b) => a.createdAt - b.createdAt);
+          resolve(items);
+        };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function saveMediaFile(db, file) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+        const kind = file.type.startsWith("video/") ? "video" : "image";
+        const request = store.add({
+          kind,
+          mimeType: file.type,
+          data: file,
+          createdAt: Date.now(),
+          name: file.name
+        });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function clearEmptyState() {
+      const emptyState = gallery.querySelector(".empty");
+      if (emptyState) emptyState.remove();
+    }
+
+    function renderMediaItem(item) {
+      const blob = item.data instanceof Blob ? item.data : null;
+      if (!blob) return;
+
+      const url = URL.createObjectURL(blob);
+      const wrapper = document.createElement("div");
+      wrapper.className = "media-item";
+
+      if (item.kind === "video") {
+        const video = document.createElement("video");
+        video.src = url;
+        video.controls = true;
+        video.preload = "metadata";
+        wrapper.appendChild(video);
+      } else {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = item.name || "Uploaded media";
+        img.loading = "lazy";
+        wrapper.appendChild(img);
+      }
+
+      gallery.appendChild(wrapper);
+    }
+
+    async function loadSavedMedia() {
+      try {
+        const db = await openMediaDB();
+        const items = await getAllSavedMedia(db);
+        if (items.length) {
+          clearEmptyState();
+          items.forEach(renderMediaItem);
+        }
+        return db;
+      } catch (error) {
+        console.error("Could not load saved media:", error);
+        return null;
+      }
+    }
+
+    mediaInput.addEventListener("change", async (event) => {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      clearEmptyState();
+      const db = await openMediaDB().catch(() => null);
+      for (const file of files) {
+        if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+          continue;
+        }
+
+        const item = {
+          kind: file.type.startsWith("video/") ? "video" : "image",
+          mimeType: file.type,
+          data: file,
+          name: file.name
+        };
+
+        if (db) {
+          try {
+            await saveMediaFile(db, file);
+          } catch (error) {
+            console.error("Failed saving file:", file.name, error);
+          }
+        }
+        renderMediaItem(item);
+      }
+
+      mediaInput.value = "";
+    });
+
+    if (window.location.protocol === "file:") {
+      videoHelp.innerHTML = "YouTube embeds can fail on file:// pages. Open this site on <strong>http://localhost:5500</strong> for reliable playback, or use the direct <a href=\"https://www.youtube.com/watch?v=graGPnwRY7I\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube link</a>.";
+    }
+
+    function openVideoModal() {
+      coverVideo.src = YT_EMBED_URL;
+      videoModal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeVideoModal() {
+      coverVideo.src = "";
+      videoModal.classList.remove("is-open");
+      document.body.style.overflow = "";
+    }
+
+    openVideo.addEventListener("click", openVideoModal);
+    closeVideo.addEventListener("click", closeVideoModal);
+    videoModal.addEventListener("click", (event) => {
+      if (event.target === videoModal) closeVideoModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && videoModal.classList.contains("is-open")) {
+        closeVideoModal();
+      }
+    });
+
+    loadSavedMedia();
+  </script>
+</body>
+</html>
